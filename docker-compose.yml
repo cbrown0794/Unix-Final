@@ -17,8 +17,8 @@ services:
     volumes:
       - /models:/root/.ollama
     cpus: 1.5
-    mem_limit: 4G
-    memswap_limit: 4G
+    mem_limit: 3.5G
+    memswap_limit: 3.5G
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
       OLLAMA_KEEP_ALIVE: "-1"
@@ -39,8 +39,8 @@ services:
     volumes:
       - /models:/root/.ollama
     cpus: 1.5
-    mem_limit: 4G
-    memswap_limit: 4G
+    mem_limit: 3.5G
+    memswap_limit: 3.5G
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
       OLLAMA_KEEP_ALIVE: "-1"
