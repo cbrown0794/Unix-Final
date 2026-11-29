@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unix-Final RAG Assistant</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      display: flex; justify-content: center; padding: 2rem 1rem;
+    }
+    .wrap { width: 100%; max-width: 860px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.25rem; gap: 1rem; flex-wrap: wrap;
+    }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .badge {
+      font-size: 0.8rem; padding: 0.3rem 0.7rem; border-radius: 999px;
+      background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.35);
+    }
+    .badge.degraded {
+      background: rgba(245,158,11,0.15); color: var(--warn); border-color: rgba(245,158,11,0.4);
+    }
+    .badge.ratelimit {
+      background: rgba(239,68,68,0.15); color: var(--err); border-color: rgba(239,68,68,0.4);
+    }
+    form { display: flex; gap: 0.6rem; margin-bottom: 1.25rem; }
+    input {
+      flex: 1; padding: 0.75rem 1rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 1rem;
+    }
+    button {
+      padding: 0.75rem 1.25rem; border-radius: 8px; border: none;
+      background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.15rem; margin-bottom: 1rem;
+    }
+    .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .banner {
+      display: none; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.9rem;
+      background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); color: #fde68a;
+      font-size: 0.9rem;
+    }
+    .answer { white-space: pre-wrap; min-height: 3rem; }
+    .sources-grid { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    .source-card {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem;
+    }
+    .source-head {
+      display: flex; justify-content: space-between; font-size: 0.8rem;
+      color: var(--accent); margin-bottom: 0.35rem; font-weight: 600;
+    }
+    .source-text { font-size: 0.88rem; color: #cbd5e1; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Distributed RAG Knowledge Assistant</h1>
+      <span id="statusBadge" class="badge">Inference Online</span>
+    </header>
+
+    <form id="askForm">
+      <input id="queryInput" type="text" placeholder="Ask a question about the indexed documents..." required />
+      <button id="askBtn" type="submit">Ask</button>
+    </form>
+
+    <div class="panel">
+      <div class="meta" id="replicaMeta">Ready</div>
+      <div class="banner" id="degradedBanner"></div>
+      <div class="answer" id="answerBox">Submit a query to stream a grounded response.</div>
+    </div>
+
+    <div class="panel">
+      <strong>Retrieved Sources</strong>
+      <div class="sources-grid" id="sourcesBox">
+        <div class="meta">No sources retrieved yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("askForm");
+    const input = document.getElementById("queryInput");
+    const btn = document.getElementById("askBtn");
+    const answerBox = document.getElementById("answerBox");
+    const sourcesBox = document.getElementById("sourcesBox");
+    const banner = document.getElementById("degradedBanner");
+    const badge = document.getElementById("statusBadge");
+    const replicaMeta = document.getElementById("replicaMeta");
+
+    function renderSources(sources) {
+      if (!sources || !sources.length) {
+        sourcesBox.innerHTML = '<div class="meta">No matching passages found in Qdrant.</div>';
+        return;
+      }
+      sourcesBox.innerHTML = sources.map((s, idx) => `
+        <div class="source-card">
+          <div class="source-head">
+            <span>[${idx + 1}] ${s.source} ${s.chunk !== "" ? "(chunk " + s.chunk + ")" : ""}</span>
+            <span>Score: ${s.score}</span>
+          </div>
+          <p class="source-text">${s.text.replace(/</g, "&lt;")}</p>
+        </div>
+      `).join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const query = input.value.trim();
+      if (!query) return;
+
+      btn.disabled = true;
+      answerBox.textContent = "";
+      banner.style.display = "none";
+      sourcesBox.innerHTML = '<div class="meta">Searching vector store...</div>';
+
+      try {
+        const resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, top_k: 4 })
+        });
+
+        if (resp.status === 429) {
+          badge.className = "badge ratelimit";
+          badge.textContent = "HTTP 429 Rate Limited";
+          banner.style.display = "block";
+          banner.textContent = "Rate limit exceeded (HTTP 429). Please wait a few seconds before sending another AI request.";
+          btn.disabled = false;
+          return;
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop();
+
+          for (const frame of frames) {
+            const lines = frame.split("\n");
+            let eventName = "message";
+            let dataLine = "";
+            for (const line of lines) {
+              if (line.startsWith("event:")) eventName = line.slice(6).trim();
+              if (line.startsWith("data:")) dataLine += line.slice(5).trim();
+            }
+            if (!dataLine) continue;
+            const payload = JSON.parse(dataLine);
+
+            if (eventName === "meta") {
+              replicaMeta.textContent = `Served by web container: ${payload.web_replica}`;
+            } else if (eventName === "sources") {
+              renderSources(payload.sources);
+            } else if (eventName === "token") {
+              answerBox.textContent += payload.token;
+            } else if (eventName === "degraded") {
+              badge.className = "badge degraded";
+              badge.textContent = "Degraded — Retrieval Only";
+              banner.style.display = "block";
+              banner.textContent = payload.message;
+              if (!answerBox.textContent) answerBox.textContent = "No LLM generation available.";
+            } else if (eventName === "done" && payload.status === "online") {
+              badge.className = "badge";
+              badge.textContent = "Inference Online";
+            }
+          }
+        }
+      } catch (err) {
+        badge.className = "badge degraded";
+        badge.textContent = "Connection Error";
+        banner.style.display = "block";
+        banner.textContent = "Failed to reach RAG backend: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
