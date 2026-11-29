@@ -1,0 +1,35 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    restart: unless-stopped
+    volumes:
+      - /data/db/qdrant:/qdrant/storage
+    expose:
+      - "6333"
+    cpus: 1.0
+    mem_limit: 2g
+
+  rag-ingest:
+    image: python:3.12.8-slim
+    profiles: ["rag"]
+    restart: "no"
+    entrypoint: ["python", "/app/ingest-rag.py"]
+    environment:
+      DOCUMENTS_DIR: /documents
+      OLLAMA_URL: http://ollama-a:11434
+      EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: project_docs
+      MIN_CHUNKS: "25"
+      CHUNK_WORDS: "200"
+      CHUNK_OVERLAP: "30"
+    volumes:
+      - ./docs:/documents:ro
+      - ./scripts/ingest-rag.py:/app/ingest-rag.py:ro
+    depends_on:
+      qdrant:
+        condition: service_started
+      ollama-a:
+        condition: service_started
+    cpus: 1.0
+    mem_limit: 1g
