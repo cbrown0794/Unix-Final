@@ -8,7 +8,6 @@ services:
       - "6333"
     cpus: 1.0
     mem_limit: 2g
-
   rag-ingest:
     image: python:3.12.8-slim
     profiles: ["rag"]
@@ -21,8 +20,8 @@ services:
       QDRANT_URL: http://qdrant:6333
       QDRANT_COLLECTION: project_docs
       MIN_CHUNKS: "25"
-      CHUNK_WORDS: "200"
-      CHUNK_OVERLAP: "30"
+      CHUNK_WORDS: "50"
+      CHUNK_OVERLAP: "10"
     volumes:
       - ./docs:/documents:ro
       - ./scripts/ingest-rag.py:/app/ingest-rag.py:ro
