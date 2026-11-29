@@ -1,0 +1,80 @@
+=== 2026-11-28 16:54:36 ===
+OOMKilled=true ExitCode=0 Status=running
+low 0
+high 0
+max 208
+oom 6
+oom_kill 2
+oom_group_kill 0
+2147483648
+print_info: n_expert_used         = 0
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = 0
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 500000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 131072
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = 3B
+print_info: model params          = 3.21 B
+print_info: general.name          = Llama 3.2 3B Instruct
+print_info: vocab type            = BPE
+print_info: n_vocab               = 128256
+print_info: n_merges              = 280147
+print_info: BOS token             = 128000 '<|begin_of_text|>'
+print_info: EOS token             = 128009 '<|eot_id|>'
+print_info: EOT token             = 128001 '<|end_of_text|>'
+print_info: EOM token             = 128008 '<|eom_id|>'
+print_info: LF token              = 198 '─è'
+print_info: EOG token             = 128001 '<|end_of_text|>'
+print_info: EOG token             = 128008 '<|eom_id|>'
+print_info: EOG token             = 128009 '<|eot_id|>'
+print_info: max token length      = 256
+load_tensors: loading model tensors, this can take a while... (load_mode = none)
+load_tensors:          CPU model buffer size =   618.98 MiB
+load_tensors:   CPU_REPACK model buffer size =  1299.38 MiB
+time=2026-11-28T22:52:57.598Z level=INFO source=llama_server.go:1455 msg="waiting for llama-server to become available" status="llm server 
+error"
+time=2026-11-28T22:52:57.849Z level=INFO source=sched.go:684 msg="Load failed" 
+model=/root/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff error="llama-server process has 
+terminated: signal: killed"
+[GIN] 2026/11/28 - 22:51:36 | 500 |     3.3s |       127.0.0.1 | POST     "/api/generate"
+[GIN] 2026/11/28 - 22:51:40 | 200 | 33.356┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:51:40 | 200 |   1.45ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:51:56 | 200 | 23.981┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:51:56 | 200 | 704.492┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:52:11 | 200 |  22.15┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:52:11 | 200 | 490.88┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:52:26 | 200 | 19.474┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:52:26 | 200 | 702.132┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:52:41 | 200 | 18.759┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:52:41 | 200 | 534.425┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:52:55 | 200 | 16.617┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:52:55 | 200 |    1.4ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/11/28 - 22:52:56 | 200 | 31.771┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:52:56 | 200 | 821.491┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:52:57 | 500 |    2.56s |       127.0.0.1 | POST     "/api/generate"
+[GIN] 2026/11/28 - 22:53:11 | 200 | 19.327┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:53:11 | 200 | 729.705┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:53:26 | 200 | 18.401┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:53:26 | 200 | 602.085┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:53:41 | 200 | 26.225┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:53:41 | 200 | 722.175┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:53:57 | 200 |  18.31┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:53:57 | 200 | 559.457┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:54:12 | 200 | 34.848┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:54:12 | 200 | 639.408┬╡s |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/11/28 - 22:54:27 | 200 | 20.206┬╡s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/11/28 - 22:54:27 | 200 | 627.415┬╡s |       127.0.0.1 | GET      "/api/tags"
+
+
+---AFTER INCREASING MEMORY LIMIT TO 4 GiB---
+anon 2682568704
+file 2023616512
+CONTAINER ID   NAME       CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O    PIDS
+a277120c62d2   ollama-a   0.01%     2.783GiB / 4GiB     46.39%    55.2kB / 58kB   131MB / 0B   88
+d7eebdc2f2b9   ollama-b   0.00%     115.2MiB / 4GiB     2.81%     51.4kB / 16kB   132MB / 0B   9
