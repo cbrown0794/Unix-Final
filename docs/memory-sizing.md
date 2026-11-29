@@ -2,7 +2,7 @@
 
 ## Testing
 
-During testing, the first out of memory error occured with 2 GB of memory allocated. The memory information was saved immediately after crashing for analysis. A clean run's anon memory and data were also logged for comparisons in our calculation.
+Testing consisted of a container with a small amount of memory allocated, which caused an expected crash due to OOM. The out of memory error occured with 2 GiB of memory allocated. The memory information was saved immediately after crashing for analysis. A clean run's anon memory and data were also logged for comparisons in our calculation.
 
 ## Calculations
 
