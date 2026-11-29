@@ -1,9 +1,9 @@
 services:
   qdrant:
-    image: qdrant/qdrant:v1.12.1
+    image: qdrant/qdrant:v1.13.4
     restart: unless-stopped
     volumes:
-      - /data/db/qdrant:/qdrant/storage
+      - /data/db:/qdrant/storage
     expose:
       - "6333"
     cpus: 1.0
@@ -16,9 +16,9 @@ services:
     environment:
       DOCUMENTS_DIR: /documents
       OLLAMA_URL: http://ollama-a:11434
-      EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text}
+      EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text:v1.5}
       QDRANT_URL: http://qdrant:6333
-      QDRANT_COLLECTION: project_docs
+      QDRANT_COLLECTION: rag_docs
       MIN_CHUNKS: "25"
       CHUNK_WORDS: "50"
       CHUNK_OVERLAP: "10"
