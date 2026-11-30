@@ -7,6 +7,9 @@ x-ollama-healthcheck: &ollama-healthcheck
     retries: 5
     start_period: 30s
 
+include:
+  - infra/monitoring/docker-compose.monitoring.yml
+
 services:
   ollama-a:
     image: *ollama-image
